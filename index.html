@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ลำดับกิจกรรมพร้อมรายละเอียด V5 | โครงการจัดทำแผนปรับปรุงและบำรุงรักษาอาคารและระบบชลประทาน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f8fb;
+    --surface: #ffffff;
+    --surface-2: #edf4fa;
+    --border: #c3d2e3;
+    --border-2: #91a8bf;
+    --text: #102033;
+    --text-dim: #41546a;
+    --text-faint: #5f7388;
+    --cyan: #0369a1;
+    --green: #047857;
+    --rose: #9f1239;
+    --amber: #b45309;
+    --indigo: #4338ca;
+    --status-done: #15803d;
+    --status-progress: #c2410c;
+    --status-pending: #b91c1c;
+    --shadow: 0 18px 42px rgba(23, 43, 69, 0.16);
+    --radius: 8px;
+    --grid: rgba(3, 105, 161, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'IBM Plex Sans Thai', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      linear-gradient(180deg, #ffffff 0%, #edf5fb 50%, #e5eef7 100%);
+    background-size: 44px 44px, 44px 44px, 100% 100%;
+  }
+  button { font: inherit; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 34px 24px 68px; }
+  .hero { text-align: center; margin-bottom: 24px; padding: 28px 0 26px; border-bottom: 1px solid var(--border); position: relative; }
+  .hero::before { content: ''; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%); width: 160px; height: 3px; border-radius: 99px; background: linear-gradient(90deg, var(--cyan), var(--green), var(--amber)); }
+  .eyebrow { font-size: 12px; letter-spacing: 0; color: var(--cyan); margin-bottom: 14px; font-weight: 700; }
+  h1 { font-family: 'Chakra Petch', 'IBM Plex Sans Thai', sans-serif; font-size: clamp(22px, 3.5vw, 40px); font-weight: 700; line-height: 1.25; letter-spacing: 0; margin-bottom: 12px; }
+  h1 .accent { color: var(--cyan); }
+  .subtitle { max-width: 880px; margin: 0 auto; color: var(--text-dim); font-size: 15px; }
+  .legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 8px 0 34px; padding: 15px; background: rgba(255,255,255,.88); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 10px 30px rgba(23,43,69,.08); font-size: 12.5px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 8px; padding: 4px 9px; color: var(--text-dim); font-weight: 700; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .flowchart { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .flow-row { display: flex; justify-content: center; align-items: stretch; width: 100%; position: relative; }
+  .flowchart > .flow-row:first-child { padding-left: 232px; }
+  .flow-row.dual { gap: 60px; }
+  .flow-row.with-axis { padding-left: 232px; }
+  .flow-row.with-axis::before { content: ''; position: absolute; left: 208px; top: -32px; bottom: -32px; border-left: 2px dashed color-mix(in srgb, var(--indigo) 65%, var(--border-2)); z-index: 0; }
+  .axis-slot { position: absolute; left: 0; top: 0; bottom: 0; width: 196px; display: flex; align-items: center; justify-content: flex-end; padding-right: 24px; }
+  .axis-slot-dual { flex-direction: column; justify-content: space-evenly; align-items: flex-end; }
+  .axis-stack { width: 172px; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+  .axis-label { width: 172px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: rgba(255,255,255,.94); box-shadow: 0 8px 22px rgba(23,43,69,.08); text-align: right; }
+  .axis-label strong { display: block; margin-bottom: 3px; font-size: 13px; color: var(--text); }
+  .axis-label .axis-days { display: block; font-family: 'Chakra Petch', sans-serif; font-size: 18px; font-weight: 700; line-height: 1.1; color: var(--indigo); }
+  .axis-label .axis-dates { display: block; margin-top: 4px; font-size: 11px; line-height: 1.35; color: var(--text-dim); }
+  .report-label { width: 172px; padding: 9px 12px; border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--border)); border-left: 5px solid var(--amber); border-radius: var(--radius); background: #fff7ed; box-shadow: 0 8px 22px rgba(23,43,69,.06); text-align: right; }
+  .report-label strong { display: block; margin-bottom: 3px; font-size: 12px; color: var(--amber); }
+  .report-label span { display: block; font-size: 11px; line-height: 1.4; color: var(--text); }
+  .node { position: relative; z-index: 2; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+  .node-terminator { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 222px; padding: 17px 32px; background: #fff; border: 2px solid var(--cyan); border-radius: 100px; text-align: center; box-shadow: 0 0 0 5px rgba(3,105,161,.1), var(--shadow); }
+  .node-terminator.end { border-color: var(--amber); box-shadow: 0 0 0 5px rgba(180,83,9,.12), var(--shadow); }
+  .term-label { font-family: 'Chakra Petch', sans-serif; font-size: 20px; font-weight: 700; color: var(--cyan); letter-spacing: .08em; line-height: 1; margin-bottom: 4px; }
+  .node-terminator.end .term-label { color: var(--amber); }
+  .term-sublabel { font-size: 12.5px; color: var(--text-dim); }
+  .node-activity { width: 388px; background: #f8fbff; border: 2px solid color-mix(in srgb, var(--tone, var(--cyan)) 58%, var(--border)); border-left: 9px solid var(--tone, var(--cyan)); border-radius: var(--radius); padding: 18px 21px 17px; cursor: pointer; box-shadow: 0 16px 36px rgba(23,43,69,.16); }
+  .node-activity:hover, .node-activity:focus-visible { outline: none; background: #fff; transform: translateY(-3px); box-shadow: 0 22px 50px rgba(23,43,69,.22); }
+  .node-activity::after { content: 'ดูรายละเอียด'; display: inline-flex; margin-top: 10px; padding: 5px 10px; border: 1px solid currentColor; border-radius: 999px; color: var(--tone, var(--cyan)); font-size: 12px; font-weight: 700; }
+  .node-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed color-mix(in srgb, var(--tone, var(--cyan)) 45%, var(--border)); }
+  .node-num { font-family: 'Chakra Petch', sans-serif; font-size: 31px; font-weight: 700; line-height: 1; font-feature-settings: 'tnum'; color: var(--tone, var(--cyan)); }
+  .node-phase { font-size: 11.5px; color: var(--tone, var(--cyan)); padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--tone, var(--cyan)) 45%, var(--border)); border-radius: 999px; background: color-mix(in srgb, var(--tone, var(--cyan)) 10%, #fff); white-space: nowrap; font-weight: 700; }
+  .node-title { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.45; margin-bottom: 5px; }
+  .node-desc { font-size: 12.5px; color: var(--text-dim); line-height: 1.55; }
+  .node-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; }
+  .node-meta span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: #fff; }
+  .time-pill { color: var(--text-dim); }
+  .status-pill { font-weight: 800; }
+  .status-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 18px; width: 18px; height: 18px; padding: 0; border-radius: 50%; color: #fff; font-family: 'Segoe UI Symbol', 'Arial', sans-serif; font-size: 11px; line-height: 18px; text-align: center; }
+  .status-done { color: var(--status-done); border-color: color-mix(in srgb, var(--status-done) 45%, var(--border)) !important; background: #f0fdf4 !important; }
+  .status-done .status-icon { background: var(--status-done); }
+  .status-progress { color: var(--status-progress); border-color: color-mix(in srgb, var(--status-progress) 45%, var(--border)) !important; background: #fff7ed !important; }
+  .status-progress .status-icon { position: relative; background: var(--status-progress); font-size: 0; }
+  .status-progress .status-icon::before { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-42%, -50%); width: 0; height: 0; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; border-left: 7px solid #fff; }
+  .status-pending { color: var(--status-pending); border-color: color-mix(in srgb, var(--status-pending) 45%, var(--border)) !important; background: #fef2f2 !important; }
+  .status-pending .status-icon { background: var(--status-pending); border-radius: 50%; font-size: 8px; }
+  .rev-old {
+    color: #b91c1c;
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    text-decoration-color: #b91c1c;
+    font-weight: 800;
+  }
+  .rev-new {
+    color: #047857;
+    font-weight: 800;
+  }
+  .revision-note {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding: 4px 9px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: #fff;
+  }
+  .phase-cyan { --tone: var(--cyan); border-left-color: var(--cyan); }
+  .phase-green { --tone: var(--green); border-left-color: var(--green); }
+  .phase-rose { --tone: var(--rose); border-left-color: var(--rose); }
+  .phase-amber { --tone: var(--amber); border-left-color: var(--amber); }
+  .phase-indigo { --tone: var(--indigo); border-left-color: var(--indigo); }
+  .conn { display: flex; justify-content: center; width: 100%; padding-left: 232px; }
+  .conn svg { display: block; overflow: visible; }
+  .conn .line { stroke: var(--border-2); stroke-width: 1.8; fill: none; }
+  .conn .arrow { fill: var(--border-2); }
+  .conn-cyan .line { stroke: var(--cyan); } .conn-cyan .arrow { fill: var(--cyan); }
+  .conn-green .line { stroke: var(--green); } .conn-green .arrow { fill: var(--green); }
+  .conn-rose .line { stroke: var(--rose); } .conn-rose .arrow { fill: var(--rose); }
+  .conn-amber .line { stroke: var(--amber); } .conn-amber .arrow { fill: var(--amber); }
+  .conn-indigo .line { stroke: var(--indigo); } .conn-indigo .arrow { fill: var(--indigo); }
+  .branch-tag { position: absolute; background: #fff; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 11px; color: var(--text-dim); z-index: 3; left: 50%; transform: translateX(-50%); box-shadow: 0 6px 18px rgba(23,43,69,.1); font-weight: 700; }
+  .conn .line-animated { opacity: 1; }
+  .footer { margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--text-faint); }
+  .modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 22px; background: rgba(15, 23, 42, .52); }
+  .modal.open { display: flex; }
+  .modal-panel { width: min(1080px, 100%); max-height: min(90vh, 940px); overflow: auto; border-radius: var(--radius); background: #fff; box-shadow: 0 30px 80px rgba(15,23,42,.35); }
+  .modal-head { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 18px 20px; border-bottom: 1px solid var(--border); background: #fff; border-top: 5px solid var(--modal-tone, var(--cyan)); }
+  .modal-kicker { display: inline-flex; gap: 8px; align-items: center; margin-bottom: 8px; color: var(--modal-tone, var(--cyan)); font-size: 12px; font-weight: 800; }
+  .modal-kicker::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+  .modal-title { margin: 0; font-size: 1.22rem; line-height: 1.42; }
+  .close-btn { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--border); border-radius: 50%; color: var(--text); background: #fff; cursor: pointer; font-size: 1.4rem; line-height: 1; }
+  .modal-body { padding: 20px; }
+  .modal-summary { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; color: var(--text-dim); font-size: 13px; }
+  .modal-summary span { padding: 4px 9px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); }
+  .modal-summary .status-pill { background: #fff !important; }
+  .ipo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .ipo-box { position: relative; min-height: 180px; padding: 15px; border: 1px solid var(--border); border-top: 5px solid var(--box-tone); border-radius: var(--radius); background: var(--surface-2); }
+  .ipo-box:not(:last-child)::after { content: ''; position: absolute; top: 50%; right: -18px; width: 20px; height: 2px; background: var(--border-2); transform: translateY(-50%); }
+  .ipo-box:not(:last-child)::before { content: ''; position: absolute; top: calc(50% - 5px); right: -20px; width: 10px; height: 10px; border-top: 2px solid var(--border-2); border-right: 2px solid var(--border-2); transform: rotate(45deg); z-index: 2; }
+  .ipo-box h3 { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 11px; color: var(--box-tone); font-size: 13px; font-weight: 800; }
+  .ipo-box h3::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+  .ipo-box ul { margin: 0; padding-left: 18px; color: var(--text-dim); }
+  .ipo-box li { margin-bottom: 8px; font-size: 13px; }
+  .input-box { --box-tone: var(--cyan); }
+  .process-box { --box-tone: var(--amber); }
+  .output-box { --box-tone: var(--green); }
+  /* Sub-activities section */
+  .sub-section { margin-top: 16px; }
+  .sub-section-title { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .sub-section-title::before { content: ''; width: 4px; height: 16px; border-radius: 2px; background: var(--modal-tone, var(--cyan)); display: block; }
+  .sub-list { display: flex; flex-direction: column; gap: 8px; }
+  .sub-item { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .sub-item-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; background: var(--surface-2); transition: background .15s; user-select: none; }
+  .sub-item-head:hover { background: #e8f2fb; }
+  .sub-status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .sub-item-name { flex: 1; font-size: 13px; font-weight: 600; color: var(--text); }
+  .sub-item-time { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; flex-shrink: 0; color: var(--text-dim); background: #fff; border: 1px solid var(--border); }
+  .sub-item-badge { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; flex-shrink: 0; }
+  .sub-item-chevron { font-size: 11px; color: #9ca3af; transition: transform .2s; flex-shrink: 0; }
+  .sub-item.sub-open .sub-item-chevron { transform: rotate(180deg); }
+  .sub-item-body { display: none; padding: 12px 14px 14px 34px; background: #fff; border-top: 1px solid var(--border); }
+  .sub-item.sub-open .sub-item-body { display: block; }
+  .sub-bullets { list-style: none; padding: 0; margin: 0 0 10px; display: flex; flex-direction: column; gap: 5px; }
+  .sub-bullets:last-child { margin-bottom: 0; }
+  .sub-bullet { font-size: 12.5px; color: var(--text-dim); display: flex; gap: 8px; align-items: flex-start; line-height: 1.6; }
+  .sub-bullet-dot { width: 5px; height: 5px; border-radius: 50%; background: #9ca3af; flex-shrink: 0; margin-top: 6px; }
+  /* Mini tables */
+  .sub-table-wrap { margin-top: 10px; }
+  .sub-table-label { font-size: 11px; font-weight: 700; color: #1B3A6B; letter-spacing: .04em; margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
+  .sub-table-label::before { content: '▶'; font-size: 9px; color: var(--cyan); }
+  .sub-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; font-family: 'IBM Plex Sans Thai', sans-serif; }
+  .sub-tbl th { background: #EEF2F8; color: #1B3A6B; font-weight: 700; padding: 5px 8px; text-align: left; border: 1px solid #D6DFEE; white-space: nowrap; }
+  .sub-tbl td { padding: 4px 8px; border: 1px solid #E8EBF0; color: var(--text-dim); vertical-align: top; line-height: 1.5; }
+  .sub-tbl tr:nth-child(even) td { background: #F7F9FC; }
+  .sub-tbl tr:hover td { background: #EEF2F8; }
+  @media (max-width: 880px) {
+    .wrap { padding: 28px 16px 56px; }
+    .node-activity { width: min(350px, calc(100vw - 34px)); }
+    .flowchart > .flow-row:first-child { padding-left: 0; }
+    .flow-row.with-axis { padding-left: 0; padding-top: 86px; }
+    .flow-row.with-axis::before { left: 22px; top: 0; bottom: auto; height: 78px; }
+    .axis-slot { position: absolute; left: 0; right: 0; top: 0; bottom: auto; width: auto; justify-content: flex-start; padding-right: 0; }
+    .axis-slot-dual { align-items: stretch; gap: 8px; }
+    .axis-stack { width: min(100%, 350px); }
+    .axis-label, .report-label { width: min(100%, 350px); text-align: left; }
+    .flow-row.dual { flex-direction: column; gap: 0; align-items: center; }
+    .flow-row.dual .conn-mobile { display: flex; width: 100%; }
+    .conn { padding-left: 0; }
+    .conn-split, .conn-merge { display: none; }
+    .conn-mobile-arrow { display: flex; }
+    .ipo-grid { grid-template-columns: 1fr; }
+    .ipo-box { min-height: auto; }
+    .ipo-box:not(:last-child)::after { top: auto; right: auto; bottom: -16px; left: 28px; width: 2px; height: 16px; transform: none; }
+    .ipo-box:not(:last-child)::before { top: auto; right: auto; bottom: -18px; left: 24px; transform: rotate(135deg); }
+  }
+  @media (min-width: 881px) { .conn-mobile, .conn-mobile-arrow { display: none; } }
+  @media print { body { background: #fff; } .modal { display: none !important; } .node-activity, .stat { box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>ลำดับกิจกรรม <span class="accent">พร้อมรายละเอียด</span><br>โครงการจัดทำแผนปรับปรุงและบำรุงรักษาอาคารและระบบชลประทาน</h1>
+  </header>
+  <div class="legend" aria-label="คำอธิบายระยะงาน">
+    <div class="legend-item"><span class="legend-dot" style="background: var(--cyan);"></span>กิจกรรมที่ 1 · ศึกษาและรวบรวมข้อมูล</div>
+    <div class="legend-item"><span class="legend-dot" style="background: var(--green);"></span>กิจกรรมที่ 2 · กำหนดมาตรฐาน</div>
+    <div class="legend-item"><span class="legend-dot" style="background: var(--rose);"></span>กิจกรรมที่ 3 · ประเมินราคา</div>
+    <div class="legend-item"><span class="legend-dot" style="background: var(--amber);"></span>กิจกรรมที่ 4 · ติดตามและประเมินผล</div>
+    <div class="legend-item"><span class="legend-dot" style="background: var(--indigo);"></span>กิจกรรมที่ 5–6 · คู่มือและอบรม</div>
+    <div class="legend-item revision-note"><span class="legend-dot" style="background: var(--status-pending);"></span><span class="rev-old">ข้อความเดิมที่ถูกปรับแก้</span></div>
+    <div class="legend-item revision-note"><span class="legend-dot" style="background: var(--status-done);"></span><span class="rev-new">ข้อความปรับปรุง/อัปเดต</span></div>
+  </div>
+  <main class="flowchart" id="flowchart">
+    <div class="flow-row"><div class="node node-terminator"><div class="term-label">เริ่มต้น</div><div class="term-sublabel">โครงการบำรุงรักษาชลประทาน</div></div></div>
+    <div class="conn conn-cyan"><svg width="42" height="58" viewBox="0 0 42 58" aria-hidden="true"><line class="line line-animated" x1="21" y1="0" x2="21" y2="44"/><path class="arrow" d="M 15 42 L 21 54 L 27 42 Z"/></svg></div>
+
+    <!-- กิจกรรมที่ 1 -->
+    <div class="flow-row with-axis"><div class="axis-slot"><div class="axis-stack"><div class="axis-label"><strong>กิจกรรมที่ 1</strong><span class="axis-days">วัน 1-30</span><span class="axis-dates">27 มี.ค.-25 เม.ย.</span></div><div class="report-label"><strong>รายงานที่ต้องส่ง</strong><span>7.1 รายงานการเริ่มงาน</span></div></div></div><div class="node node-activity phase-cyan" role="button" tabindex="0" data-activity="01" aria-label="เปิดรายละเอียดกิจกรรม 01">
+      <div class="node-header"><span class="node-num">01</span><span class="node-phase">กิจกรรมที่ 1 · การศึกษา</span></div>
+      <div class="node-title">ศึกษาและรวบรวมข้อมูล</div>
+      <div class="node-desc">เอกสารอ้างอิง 13 รายการ · ประเภทอาคาร 7 ประเภท · <span class='rev-old'>มาตรฐานในประเทศและต่างประเทศ</span> <span class='rev-new'>แนวทางในประเทศ ต่างประเทศ และกรอบ NASA/USBR/ICOLD</span></div>
+      <div class="node-meta"><span class="time-pill">ระยะเวลา 30 วัน</span><span class="status-pill status-done"><span class="status-icon">✓</span>เสร็จสมบูรณ์</span></div>
+    </div></div>
+
+    <!-- split: กิจกรรม 1 → 2 & 3 คู่ขนาน -->
+    <div class="conn conn-split" style="position: relative;"><span class="branch-tag" style="top: 4px;">ดำเนินการคู่ขนาน</span><svg width="520" height="80" viewBox="0 0 520 80" aria-hidden="true"><line class="line line-animated" x1="260" y1="0" x2="260" y2="36" style="stroke: var(--indigo);"/><line class="line" x1="36" y1="36" x2="484" y2="36" style="stroke: var(--indigo);"/><line class="line line-animated" x1="36" y1="36" x2="36" y2="68" style="stroke: var(--green);"/><line class="line line-animated" x1="484" y1="36" x2="484" y2="68" style="stroke: var(--rose);"/><path class="arrow" d="M 30 66 L 36 78 L 42 66 Z" style="fill: var(--green);"/><path class="arrow" d="M 478 66 L 484 78 L 490 66 Z" style="fill: var(--rose);"/></svg></div>
+    <div class="conn conn-green conn-mobile-arrow"><svg width="42" height="48" viewBox="0 0 42 48"><line class="line" x1="21" y1="0" x2="21" y2="36"/><path class="arrow" d="M 15 34 L 21 46 L 27 34 Z"/></svg></div>
+
+    <!-- กิจกรรมที่ 2 และ 3 คู่ขนาน -->
+    <div class="flow-row dual with-axis">
+      <div class="axis-slot axis-slot-dual">
+        <div class="axis-stack">
+          <div class="axis-label"><strong>กิจกรรมที่ 2</strong><span class="axis-days">วัน 31-90</span><span class="axis-dates">26 เม.ย.-24 มิ.ย.</span></div>
+          <div class="report-label"><strong>รายงานที่ต้องส่ง</strong><span>7.2 รายงานความก้าวหน้า</span></div>
+        </div>
+        <div class="axis-stack">
+          <div class="axis-label"><strong>กิจกรรมที่ 3</strong><span class="axis-days">วัน 31-180</span><span class="axis-dates">26 เม.ย.-22 ต.ค.</span></div>
+        </div>
+      </div>
+      <div class="node node-activity phase-green" role="button" tabindex="0" data-activity="02" aria-label="เปิดรายละเอียดกิจกรรม 02">
+        <div class="node-header"><span class="node-num">02</span><span class="node-phase">กิจกรรมที่ 2 · มาตรฐาน</span></div>
+        <div class="node-title">กำหนดมาตรฐานการบำรุงรักษา</div>
+        <div class="node-desc">9 กลุ่มงาน · 7 แบบฟอร์ม · โครงสร้างบุคลากร 4 ระดับ · ผู้เชี่ยวชาญ 11 คน</div>
+        <div class="node-meta"><span class="time-pill">ระยะเวลา 120 วัน</span><span class="status-pill status-progress"><span class="status-icon">▶</span>กำลังดำเนินการ</span></div>
+      </div>
+      <div class="conn conn-rose conn-mobile"><svg width="42" height="48" viewBox="0 0 42 48"><line class="line" x1="21" y1="0" x2="21" y2="36"/><path class="arrow" d="M 15 34 L 21 46 L 27 34 Z"/></svg></div>
+      <div class="node node-activity phase-rose" role="button" tabindex="0" data-activity="03" aria-label="เปิดรายละเอียดกิจกรรม 03">
+        <div class="node-header"><span class="node-num">03</span><span class="node-phase">กิจกรรมที่ 3 · ราคา</span></div>
+        <div class="node-title">ประเมินอัตราราคาค่าบำรุงรักษา</div>
+        <div class="node-desc">Unit Cost 9 กลุ่มงาน · Priority Score 5 มิติ · <span class='rev-old'>ลงพื้นที่ 3 โครงการตัวแทน</span> <span class='rev-new'>ลงพื้นที่ 4 ครั้งใน 3 โครงการตัวแทน</span></div>
+        <div class="node-meta"><span class="time-pill">ระยะเวลา 150 วัน</span><span class="status-pill status-progress"><span class="status-icon">▶</span>กำลังดำเนินการ</span></div>
+      </div>
+    </div>
+
+    <div class="conn conn-merge" style="position: relative;"><span class="branch-tag" style="bottom: 4px;">รวมผลเป็นข้อมูลตั้งต้น</span><svg width="520" height="80" viewBox="0 0 520 80" aria-hidden="true"><line class="line line-animated" x1="36" y1="0" x2="36" y2="44" style="stroke: var(--green);"/><line class="line line-animated" x1="484" y1="0" x2="484" y2="44" style="stroke: var(--rose);"/><line class="line" x1="36" y1="44" x2="484" y2="44" style="stroke: var(--indigo);"/><line class="line line-animated" x1="260" y1="44" x2="260" y2="68" style="stroke: var(--indigo);"/><path class="arrow" d="M 254 66 L 260 78 L 266 66 Z" style="fill: var(--indigo);"/></svg></div>
+    <div class="conn conn-indigo conn-mobile-arrow"><svg width="42" height="48" viewBox="0 0 42 48"><line class="line" x1="21" y1="0" x2="21" y2="36"/><path class="arrow" d="M 15 34 L 21 46 L 27 34 Z"/></svg></div>
+
+    <!-- split: กิจกรรม 3 → 4 & 5 คู่ขนาน -->
+    <div class="conn conn-split" style="position: relative;"><span class="branch-tag" style="top: 4px;">ดำเนินการคู่ขนาน</span><svg width="520" height="80" viewBox="0 0 520 80" aria-hidden="true"><line class="line line-animated" x1="260" y1="0" x2="260" y2="36" style="stroke: var(--indigo);"/><line class="line" x1="36" y1="36" x2="484" y2="36" style="stroke: var(--indigo);"/><line class="line line-animated" x1="36" y1="36" x2="36" y2="68" style="stroke: var(--amber);"/><line class="line line-animated" x1="484" y1="36" x2="484" y2="68" style="stroke: var(--indigo);"/><path class="arrow" d="M 30 66 L 36 78 L 42 66 Z" style="fill: var(--amber);"/><path class="arrow" d="M 478 66 L 484 78 L 490 66 Z" style="fill: var(--indigo);"/></svg></div>
+    <div class="conn conn-amber conn-mobile-arrow"><svg width="42" height="48" viewBox="0 0 42 48"><line class="line" x1="21" y1="0" x2="21" y2="36"/><path class="arrow" d="M 15 34 L 21 46 L 27 34 Z"/></svg></div>
+
+    <!-- กิจกรรมที่ 4 และ 5 คู่ขนาน -->
+    <div class="flow-row dual with-axis">
+      <div class="axis-slot axis-slot-dual">
+        <div class="axis-stack">
+          <div class="axis-label"><strong>กิจกรรมที่ 4</strong><span class="axis-days">วัน 181-255</span><span class="axis-dates">23 ต.ค.-5 ม.ค.</span></div>
+          <div class="report-label"><strong>รายงานที่ต้องส่ง</strong><span>7.3 รายงานฉบับกลาง</span></div>
+        </div>
+        <div class="axis-stack">
+          <div class="axis-label"><strong>กิจกรรมที่ 5</strong><span class="axis-days">วัน 211-270</span><span class="axis-dates">23 ต.ค.-21 ธ.ค.</span></div>
+          <div class="report-label"><strong>รายงานที่ต้องส่ง</strong><span>7.4 ร่างรายงานฉบับสุดท้าย</span></div>
+        </div>
+      </div>
+      <div class="node node-activity phase-amber" role="button" tabindex="0" data-activity="04" aria-label="เปิดรายละเอียดกิจกรรม 04">
+        <div class="node-header"><span class="node-num">04</span><span class="node-phase">กิจกรรมที่ 4 · ติดตามผล</span></div>
+        <div class="node-title">กำหนดแนวทางการติดตามและประเมินผล</div>
+        <div class="node-desc">กรอบ 3 ขั้นตอน · ตัวชี้วัด · แผนจัดสรรงบประมาณ</div>
+        <div class="node-meta"><span class="time-pill">ระยะเวลา 75 วัน</span><span class="status-pill status-progress"><span class="status-icon">▶</span>กำลังดำเนินการ</span></div>
+      </div>
+      <div class="conn conn-indigo conn-mobile"><svg width="42" height="48" viewBox="0 0 42 48"><line class="line" x1="21" y1="0" x2="21" y2="36"/><path class="arrow" d="M 15 34 L 21 46 L 27 34 Z"/></svg></div>
+      <div class="node node-activity phase-indigo" role="button" tabindex="0" data-activity="05" aria-label="เปิดรายละเอียดกิจกรรม 05">
+        <div class="node-header"><span class="node-num">05</span><span class="node-phase">กิจกรรมที่ 5 · คู่มือ</span></div>
+        <div class="node-title">จัดทำคู่มือแนวทางการบำรุงรักษา</div>
+        <div class="node-desc">โครงสร้างสารบัญเบื้องต้น · รวมผลจากกิจกรรม 1–4 เป็นกรอบเนื้อหาหลัก</div>
+        <div class="node-meta"><span class="time-pill">ระยะเวลา 60 วัน</span><span class="status-pill status-pending"><span class="status-icon">■</span>วางแผน</span></div>
+      </div>
+    </div>
+
+    <!-- merge: 4 & 5 → 6 -->
+    <div class="conn conn-merge" style="position: relative;"><span class="branch-tag" style="bottom: 4px;">รวมผลสู่กิจกรรมที่ 6</span><svg width="520" height="80" viewBox="0 0 520 80" aria-hidden="true"><line class="line line-animated" x1="36" y1="0" x2="36" y2="44" style="stroke: var(--amber);"/><line class="line line-animated" x1="484" y1="0" x2="484" y2="44" style="stroke: var(--indigo);"/><line class="line" x1="36" y1="44" x2="484" y2="44" style="stroke: var(--indigo);"/><line class="line line-animated" x1="260" y1="44" x2="260" y2="68" style="stroke: var(--indigo);"/><path class="arrow" d="M 254 66 L 260 78 L 266 66 Z" style="fill: var(--indigo);"/></svg></div>
+    <div class="conn conn-indigo conn-mobile-arrow"><svg width="42" height="48" viewBox="0 0 42 48"><line class="line" x1="21" y1="0" x2="21" y2="36"/><path class="arrow" d="M 15 34 L 21 46 L 27 34 Z"/></svg></div>
+
+    <!-- กิจกรรมที่ 6 -->
+    <div class="flow-row with-axis"><div class="axis-slot"><div class="axis-stack"><div class="axis-label"><strong>กิจกรรมที่ 6</strong><span class="axis-days">วัน 271-300</span><span class="axis-dates">22 ธ.ค.-20 ม.ค.</span></div><div class="report-label"><strong>รายงานที่ต้องส่ง</strong><span>7.5 รายงานฉบับสุดท้าย</span></div></div></div><div class="node node-activity phase-indigo" role="button" tabindex="0" data-activity="06" aria-label="เปิดรายละเอียดกิจกรรม 06">
+      <div class="node-header"><span class="node-num">06</span><span class="node-phase">กิจกรรมที่ 6 · อบรม</span></div>
+      <div class="node-title">ถ่ายทอดความรู้บุคลากรหลักที่เกี่ยวข้อง</div>
+      <div class="node-desc">คู่มือฉบับปรับปรุง + บุคลากรผ่านอบรม ≥ 40 คน (ภาคสนามและออนไลน์)</div>
+      <div class="node-meta"><span class="time-pill">ระยะเวลา 60 วัน</span><span class="status-pill status-pending"><span class="status-icon">■</span>วางแผน</span></div>
+    </div></div>
+
+    <div class="conn conn-indigo"><svg width="42" height="58" viewBox="0 0 42 58" aria-hidden="true"><line class="line line-animated" x1="21" y1="0" x2="21" y2="44"/><path class="arrow" d="M 15 42 L 21 54 L 27 42 Z"/></svg></div>
+    <div class="flow-row with-axis"><div class="axis-slot"><div class="axis-label"><strong>จุดส่งมอบงาน</strong><span class="axis-days">วัน 300</span><span class="axis-dates">20 ม.ค.</span></div></div><div class="node node-terminator end"><div class="term-label">สิ้นสุด</div><div class="term-sublabel">ส่งมอบงานครบถ้วน</div></div></div>
+  </main>
+
+  <footer class="footer">
+    <span>ลำดับกิจกรรมพร้อมรายละเอียด | โครงการจัดทำแผนปรับปรุงและบำรุงรักษาอาคารและระบบชลประทาน</span>
+    <span>แหล่งอ้างอิงหลัก: Chapter-02 V2.docx บทที่ 2 · ที่ปรึกษา (2569) · สีแดงขีดคาด = ข้อความเดิมที่ถูกปรับแก้; สีเขียว = ข้อความปรับปรุง/อัปเดต</span>
+  </footer>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="ipoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div><div class="modal-kicker" id="modalKicker">กิจกรรม</div><h2 class="modal-title" id="modalTitle">ชื่อกิจกรรม</h2></div>
+      <button class="close-btn" type="button" aria-label="ปิดหน้าต่างรายละเอียด">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-summary"><span id="modalStatus"></span><span id="modalTime"></span><span id="modalFlow"></span></div>
+      <div class="ipo-grid">
+        <section class="ipo-box input-box"><h3>ปัจจัยนำเข้า</h3><ul id="modalInput"></ul></section>
+        <section class="ipo-box process-box"><h3>กระบวนการ</h3><ul id="modalProcess"></ul></section>
+        <section class="ipo-box output-box"><h3>ผลผลิต</h3><ul id="modalOutput"></ul></section>
+      </div>
+      <div class="sub-section">
+        <div class="sub-section-title">งานย่อยและสถานะ</div>
+        <div class="sub-list" id="modalSubList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const activities = [
+  {
+    id:"01",
+    phase:"กิจกรรมที่ 1 · ศึกษาและรวบรวมข้อมูล",
+    status:"เสร็จสมบูรณ์",
+    tone:"cyan",
+    title:"ศึกษาและรวบรวมข้อมูล",
+    desc:"เอกสารอ้างอิง · ทะเบียนอาคาร · <span class='rev-old'>มาตรฐานในประเทศและต่างประเทศ</span> <span class='rev-new'>แนวทางในประเทศ ต่างประเทศ และกรอบ NASA/USBR/ICOLD</span>",
+    time:"ระยะเวลา 30 วัน",
+    deliverable:"แหล่งข้อมูล: ข้อมูลรายงาน การศึกษา และทะเบียนอาคารชลประทาน",
+    flow:"ส่งผลข้อมูลพื้นฐานเป็นฐานสำหรับกิจกรรมที่ 2",
+    input:[
+      "คู่มือมาตรฐานอาคารชลประทาน กรมชลประทาน (2568)",
+      "รายงานที่เกี่ยวข้องในประเทศ 13 รายการ",
+      "<span class='rev-old'>เอกสารอ้างอิงต่างประเทศ: USBR, ICOLD Bulletin 158</span> <span class='rev-new'>เอกสารอ้างอิงต่างประเทศ: NASA Criticality Scoring System, USBR Public Protection Guidelines (2022), ICOLD Bulletin 158 และ USBR Design of Small Dams</span>",
+      "ทะเบียนอาคารและระบบชลประทาน กรมชลประทาน"
+    ],
+    process:[
+      "ทบทวนคู่มือและรายงานที่เกี่ยวข้อง 13 รายการ",
+      "จำแนกอาคารชลประทาน 4 กลุ่ม / 7 ประเภท",
+      "<span class='rev-old'>รวบรวมแนวทางบำรุงรักษาในประเทศและต่างประเทศ</span> <span class='rev-new'>รวบรวมแนวทางบำรุงรักษาในประเทศ ต่างประเทศ และแนวคิด Criticality/Priority Rating</span>",
+      "สังเคราะห์เปรียบเทียบมาตรฐาน"
+    ],
+    output:[
+      "บัญชีเอกสารอ้างอิง 13 + 3 รายการ",
+      "ตารางจำแนกอาคาร 7 ประเภท พร้อมเกณฑ์แบ่งขนาด",
+      "ฐานข้อมูลแนวทางบำรุงรักษาในประเทศและต่างประเทศ"
+    ],
+    subs:[
+      {
+        name:"1.1 ทบทวนรายงาน/แผนงานเดิม",
+        status:"เสร็จแล้ว",time:"7 วัน",done:true,
+        bullets:[
+          "ทบทวนคู่มือมาตรฐานอาคารชลประทาน กรมชลประทาน (2568)",
+          "แนวทาง Preventive Maintenance และรายงานที่เกี่ยวข้อง รวม 13 รายการ",
+          "ครอบคลุม: คู่มือบำรุงรักษาคลอง เครื่องกว้าน เขื่อนดิน ประตูระบายน้ำ และราคากลางก่อสร้างชลประทาน"
+        ],
+        tables:[
+          {
+            title:"เอกสารอ้างอิงในประเทศ (13 รายการ — ตัวอย่าง)",
+            headers:["ลำดับ","ประเภทอาคาร","แนวทาง/กิจกรรม","เอกสารอ้างอิง"],
+            rows:[
+              ["1","เขื่อนระบาย, ฝาย, ประตูระบาย","แนวทาง, กิจกรรม, ตาราง PM","กรมชลประทาน (2561). แนวทางการบำรุงรักษาเขื่อนระบายน้ำ ฝายทดน้ำ และประตูระบายน้ำ"],
+              ["6","เขื่อนดิน, อาคารระบาย","วิธีการ, กิจกรรม, ตรวจสอบ","กรมชลประทาน (2558). คู่มือการบำรุงรักษาเขื่อนดินและอาคาร"],
+              ["12","คลองส่งน้ำ, คลองระบาย","แนวทางบำรุงรักษาคลอง, กิจกรรม, ความถี่","กรมชลประทาน (2559). คู่มือการบำรุงรักษาคลองชลประทาน"],
+              ["13","อาคารหัวงาน, เขื่อนใหญ่","มาตรฐาน PM, รายการตรวจสอบ, ความถี่","กรมชลประทาน (2561). มาตรฐานงานบำรุงรักษาเชิงป้องกันอาคารหัวงานและเขื่อนใหญ่"]
+            ]
+          },
+          {
+            title:"เอกสารอ้างอิงต่างประเทศ (3 รายการ)",
+            headers:["ลำดับ","ประเภทอาคาร","แนวทาง/กรอบ","เอกสารอ้างอิง"],
+            rows:[
+              ["1","เขื่อนทุกประเภท","กรอบเวลาการตรวจสอบ, ดัชนีชี้วัด","ICOLD (2011). Dam Surveillance Guide (Bulletin 158)"],
+              ["2","เขื่อนขนาดเล็ก","การออกแบบ + บางส่วนการบำรุงรักษา","USBR (1987). Design of Small Dams (3rd ed.)"],
+              ["3","เขื่อนทุกประเภทที่มีความเสี่ยงสูงและมีนัยสำคัญ","กรอบ RIDM, AFP, ALL, ALARP, DSPR, PFM","USBR (2022). Public Protection Guidelines"]
+            ]
+          }
+        ]
+      },
+      {
+        name:"1.2 รวบรวมข้อมูลประเภทอาคาร",
+        status:"เสร็จแล้ว",time:"15 วัน",done:true,
+        bullets:[
+          "จำแนกอาคารชลประทานออกเป็น 4 กลุ่มหลัก / 7 ประเภทอาคาร",
+          "<span class='rev-old'>ประเภทอาคาร: เขื่อน ฝาย ประตูระบายน้ำ สถานีสูบน้ำ คลอง ท่อส่งน้ำ และถนน</span> <span class='rev-new'>ประเภทอาคาร: เขื่อนกักเก็บน้ำ ฝาย เขื่อนระบายน้ำ/เขื่อนทดน้ำ ประตูระบายน้ำ คลองส่งน้ำ สถานีสูบน้ำ (ส่งน้ำ) และสถานีสูบน้ำ (ระบายน้ำ)</span>",
+          "กำหนดเกณฑ์แบ่งขนาดครบถ้วน เพื่อใช้เป็นฐานกำหนดกลุ่มงานและคำนวณต้นทุน"
+        ],
+        tables:[
+          {
+            title:"เกณฑ์การแบ่งขนาดอาคารชลประทาน 7 ประเภท",
+            headers:["ประเภทอาคาร","กลุ่มอาคาร","ขนาดใหญ่","ขนาดกลาง","ขนาดเล็ก"],
+            rows:[
+              ["เขื่อนกักเก็บน้ำ","อาคารหัวงาน","ความจุ &gt; 100 ล้าน ลบ.ม.","ความจุ 1–100 ล้าน ลบ.ม.","ความจุ &lt; 1 ล้าน ลบ.ม."],
+              ["ฝาย","อาคารหัวงาน","Q50 &gt; 1,000 ลบ.ม./วินาที","Q50 250–1,000 ลบ.ม./วินาที","Q50 &lt; 250 ลบ.ม./วินาที"],
+              ["<span class='rev-new'>เขื่อนระบายน้ำ / เขื่อนทดน้ำ</span>","<span class='rev-new'>อาคารหัวงาน/อาคารในระบบระบายน้ำ</span>","<span class='rev-new'>Q50 &gt; 1,000 ลบ.ม./วินาที</span>","<span class='rev-new'>Q50 250–1,000 ลบ.ม./วินาที</span>","<span class='rev-new'>Q50 &lt; 250 ลบ.ม./วินาที</span>"],
+              ["ประตูระบายน้ำ","อาคารหัวงาน/ระบายน้ำ","Q &gt; 50 ลบ.ม./วินาที","Q 15–50 ลบ.ม./วินาที","Q &lt; 15 ลบ.ม./วินาที"],
+              ["คลองส่งน้ำชลประทาน","ระบบส่งน้ำ","อัตราไหล &gt; 20 ลบ.ม./วินาที","1–20 ลบ.ม./วินาที","&lt; 1 ลบ.ม./วินาที"],
+              ["<span class='rev-new'>คลองส่งน้ำชลประทาน (พื้นที่ชลประทาน)</span>","<span class='rev-new'>ระบบส่งน้ำ</span>","<span class='rev-new'>พื้นที่ชลประทาน &gt; 80,000 ไร่</span>","<span class='rev-new'>พื้นที่ชลประทาน 4,000–80,000 ไร่</span>","<span class='rev-new'>พื้นที่ชลประทาน &lt; 4,000 ไร่</span>"],
+              ["<span class='rev-new'>สถานีสูบน้ำ (ส่งน้ำ)</span>","<span class='rev-new'>อาคารหัวงาน</span>","<span class='rev-new'>อัตราสูบน้ำรวม &gt; 10 ลบ.ม./วินาที</span>","<span class='rev-new'>0.5–10 ลบ.ม./วินาที</span>","<span class='rev-new'>&lt; 0.5 ลบ.ม./วินาที</span>"],
+              ["<span class='rev-new'>สถานีสูบน้ำ (ระบายน้ำ)</span>","<span class='rev-new'>อาคารในระบบระบายน้ำ</span>","<span class='rev-new'>อัตราสูบน้ำรวม &gt; 60 ลบ.ม./วินาที</span>","<span class='rev-new'>3–60 ลบ.ม./วินาที</span>","<span class='rev-new'>&lt; 3 ลบ.ม./วินาที</span>"]
+            ]
+          }
+        ]
+      },
+      {
+        name:"1.3 รวบรวมแนวทางบำรุงรักษา (ในประเทศ)",
+        status:"เสร็จแล้ว",time:"20 วัน",done:true,
+        bullets:[
+          "รวบรวมและสังเคราะห์ 13 คู่มือ/เอกสาร ครอบคลุมทุกประเภทอาคารชลประทาน",
+          "จัดทำตารางเปรียบเทียบข้อกำหนดสำคัญ",
+          "ระบุช่องว่างข้อมูลที่ต้องพัฒนาเพิ่มเติม"
+        ],
+        tables:[]
+      },
+      {
+        name:"1.4 รวบรวมแนวทางบำรุงรักษา (ต่างประเทศ)",
+        status:"เสร็จแล้ว",time:"20 วัน",done:true,
+        bullets:[
+          "<span class='rev-old'>USBR Dam Safety Priority Rating (2022)</span> <span class='rev-new'>NASA Criticality Scoring System และ USBR Dam Safety Priority Rating (2022)</span>",
+          "ICOLD Bulletin 158 (2012)",
+          "USBR Design of Small Dams (1987)",
+          "สังเคราะห์เปรียบเทียบกับมาตรฐานในประเทศ"
+        ],
+        tables:[]
+      }
+    ]
+  },
+  {
+    id:"02",
+    phase:"กิจกรรมที่ 2 · กำหนดมาตรฐาน",
+    status:"กำลังดำเนินการ",
+    tone:"green",
+    title:"กำหนดมาตรฐานการบำรุงรักษา",
+    desc:"<span class='rev-old'>ประเภทอาคาร กลุ่มงาน รอบเวร แบบฟอร์ม โครงสร้างบุคลากร</span> <span class='rev-new'>ประเภทอาคาร กลุ่มงาน รอบเวร แบบฟอร์ม 7 ชุด แบบสอบถาม และโครงสร้างบุคลากร</span>",
+    time:"ระยะเวลา 120 วัน",
+    deliverable:"มาตรฐานการบำรุงรักษา: ประเภทอาคาร กลุ่มงาน รอบเวร แบบฟอร์ม 7 ชุด โครงสร้างบุคลากร 4 ระดับ",
+    flow:"ส่งต่อเป็นกรอบมาตรฐานสำหรับกิจกรรมที่ 3",
+    input:[
+      "ผลการจำแนกอาคาร 4 กลุ่ม 7 ประเภทจากกิจกรรมที่ 1",
+      "เอกสารมาตรฐาน ISO 55001/55002 Asset Management",
+      "แนวทาง Preventive Maintenance จากเอกสาร 13 รายการ",
+      "<span class='rev-old'>ข้อมูลผู้เชี่ยวชาญกรมชลประทานและหน่วยงานที่เกี่ยวข้อง</span> <span class='rev-new'>ข้อมูลผู้เชี่ยวชาญ เจ้าหน้าที่ภาคสนาม วิศวกร ผู้วางแผน หัวหน้างาน ผู้จัดการ และผู้รับเหมาที่เกี่ยวข้อง</span>"
+    ],
+    process:[
+      "กำหนดองค์ประกอบอาคาร 4 กลุ่มที่ต้องบำรุงรักษา",
+      "กำหนด 9 กลุ่มงานและรอบเวรตรวจสอบ",
+      "<span class='rev-old'>จัดทำแบบฟอร์มมาตรฐาน 7 ชุดตามประเภทอาคาร</span> <span class='rev-new'>จัดทำแบบฟอร์มมาตรฐาน 7 ชุด ครอบคลุมการวางแผน ปฏิบัติงาน บันทึกผล และรายงาน</span>",
+      "ออกแบบโครงสร้างบุคลากร 4 ระดับ",
+      "<span class='rev-old'>สอบถามความคิดเห็นผู้เชี่ยวชาญ 11 คน</span> <span class='rev-new'>ออกแบบแบบสอบถาม แบ่งกลุ่มผู้ตอบ และสอบถามความคิดเห็นผู้เชี่ยวชาญ 11 คน</span>"
+    ],
+    output:[
+      "มาตรฐานกลุ่มงานบำรุงรักษา 9 กลุ่ม",
+      "แบบฟอร์มแผนบำรุงรักษาประจำปี 7 ชุด",
+      "โครงสร้างบุคลากร 4 ระดับ (ผู้บริหาร / วิศวกร / หัวหน้าช่าง / ช่างภาคสนาม)",
+      "<span class='rev-old'>ผลการสอบถามผู้เชี่ยวชาญ 11 คน</span> <span class='rev-new'>แบบสอบถาม 9 กลุ่มงานและผลการสอบถามผู้เชี่ยวชาญ 11 คน</span>"
+    ],
+    subs:[
+      {
+        name:"2.1 กำหนดประเภทและองค์ประกอบอาคาร",
+        status:"เสร็จแล้ว",time:"15 วัน",done:true,
+        bullets:[
+          "จำแนก 4 กลุ่มอาคารชลประทาน พร้อมระบุองค์ประกอบแต่ละส่วนที่ต้องบำรุงรักษา",
+          "เป็นฐานข้อมูลสำหรับกำหนดกลุ่มงานและคำนวณ Unit Cost ในกิจกรรมที่ 3"
+        ],
+        tables:[
+          {
+            title:"องค์ประกอบอาคารชลประทานตามประเภท (ตัวอย่าง)",
+            headers:["ประเภทอาคาร","องค์ประกอบที่ต้องบำรุงรักษา"],
+            rows:[
+              ["เขื่อน","ตัวอาคารหลัก (คอนกรีต), อาคารระบายน้ำล้น, ท่อส่งน้ำ, ประตูระบายทราย, ทำนบดิน/คันกั้นน้ำ, ทางผ่านปลา, สะพาน/ถนน"],
+              ["ฝาย","อาคารระบายน้ำล้น, คลองดาด, คลองระบายน้ำ"],
+              ["ประตูระบายน้ำ","ทำนบดิน/คันกั้นน้ำ, อาคารบังคับน้ำ, สิ่งกีดขวาง/ต้นไม้/วัชพืช"],
+              ["สถานีสูบน้ำ","อาคารรับน้ำ, เครื่องสูบน้ำและท่อ, อุปกรณ์เครื่องกล/ไฟฟ้า, รางน้ำ/สะพานน้ำ"],
+              ["<span class='rev-new'>อาคารในระบบระบายน้ำ</span>","<span class='rev-new'>คลองระบาย, ประตูระบาย, สถานีสูบระบาย</span>"],
+              ["<span class='rev-new'>อาคารเพื่อวัตถุประสงค์เฉพาะ</span>","<span class='rev-new'>อาคารอเนกประสงค์, อาคารเพื่อสิ่งแวดล้อม/ระบบนิเวศ และอุโมงค์ผันน้ำ</span>"]
+            ]
+          }
+        ]
+      },
+      {
+        name:"2.2 กำหนดกลุ่มงานบำรุงรักษาและรอบเวร",
+        status:"กำลังดำเนินการ",time:"45 วัน",done:false,inprog:true,
+        bullets:[
+          "กำหนด 9 กลุ่มงาน: คอนกรีต เครื่องจักรกล วัชพืช/ขุดลอก ดินและหิน ถนน ไฟฟ้า เหล็ก ท่อ และอื่นๆ",
+          "กำหนดรอบเวร: รายไตรมาส รายปี และ 3–5 ปี"
+        ],
+        tables:[
+          {
+            title:"9 กลุ่มงานบำรุงรักษา",
+            headers:["กลุ่ม","ชื่อกลุ่มงาน","วัตถุประสงค์"],
+            rows:[
+              ["1","กลุ่มงานคอนกรีต","รักษาความแข็งแรงของโครงสร้างรับแรงหลัก ป้องกันการพังทลาย"],
+              ["2","กลุ่มงานเครื่องจักรกล","ให้ระบบเปิด-ปิดบาน มอเตอร์ปลอดภัย ป้องกันบานค้างหรือรั่ว"],
+              ["3","กลุ่มงานกำจัดวัชพืชและขุดลอก","รักษาประสิทธิภาพการส่งน้ำ ป้องกันอุดตัน ลดการสูญเสียน้ำ"],
+              ["4","กลุ่มงานดินและหิน","รักษาเสถียรภาพลาดคลองและอาคาร ป้องกันการรั่วซึมและพังทลาย"],
+              ["5","กลุ่มงานถนนและทางสัญจร","เส้นทางเข้าถึงหัวงานตลอดปี โดยเฉพาะช่วงฉุกเฉินและน้ำหลาก"],
+              ["6","กลุ่มงานไฟฟ้า สื่อสาร และโทรมาตร","ระบบควบคุมไฟฟ้าและสื่อสารพร้อมใช้งาน"],
+              ["7","กลุ่มงานโครงสร้างเหล็ก","ป้องกันการกัดกร่อนของโครงสร้างเหล็ก ยืดอายุการใช้งาน"],
+              ["8","กลุ่มงานท่อ","ป้องกันการสูญเสียน้ำจากรอยรั่ว รักษาแรงดันและอัตราการไหล"],
+              ["9","กลุ่มงานอื่นๆ","รักษาสภาพแวดล้อม ความปลอดภัย รองรับ Smart Irrigation"]
+            ]
+          }
+        ]
+      },
+      {
+        name:"2.3 จัดทำแบบฟอร์มมาตรฐาน",
+        status:"กำลังดำเนินการ",time:"45 วัน",done:false,inprog:true,
+        bullets:[
+          "<span class='rev-old'>จัดทำแบบฟอร์มตรวจสอบ 7 ชุด ครอบคลุมอาคารทุกประเภท</span> <span class='rev-new'>จัดทำแบบฟอร์มแผนบำรุงรักษาประจำปี 7 ชุด ครอบคลุมอาคารหลักและระบบสนับสนุน</span>",
+          "<span class='rev-old'>ครอบคลุม: เขื่อน ฝาย ประตูระบายน้ำ สถานีสูบน้ำ คลองชลประทาน ท่อส่งน้ำ และถนน</span> <span class='rev-new'>ครอบคลุม: เขื่อน/เขื่อนระบายน้ำ ฝายทดน้ำ ประตูระบายน้ำ สถานีสูบน้ำ คลองชลประทาน ท่อส่งน้ำ และถนน/ทางสัญจร/สะพาน</span>",
+          "ใช้เป็นมาตรฐานการตรวจสอบประจำในภาคสนาม"
+        ],
+        tables:[]
+      },
+      {
+        name:"2.4 เสนอแนะรูปแบบบำรุงรักษาและโครงสร้างบุคลากร",
+        status:"กำลังดำเนินการ",time:"30 วัน",done:false,inprog:true,
+        bullets:[
+          "เสนอโครงสร้างบุคลากร 4 ระดับ ตามหลัก ISO 55001/55002",
+          "<span class='rev-old'>ระบบรายงานครบวงจร: รายวัน รายเดือน รายไตรมาส และรายปี</span> <span class='rev-new'>ระบบรายงาน 4 ระดับ: หลังเสร็จภารกิจ รายเดือน รายปี/แผนปีถัดไป และรายไตรมาสระดับ สชป.</span>"
+        ],
+        tables:[
+          {
+            title:"โครงสร้างบุคลากรบำรุงรักษา 4 ระดับ",
+            headers:["ระดับ","ตำแหน่ง","หน้าที่หลัก","หน่วยที่รับผิดชอบ"],
+            rows:[
+              ["1","ผู้บริหาร","นโยบาย/การจัดลำดับงบ ระบบฐานข้อมูลกลาง","โครงการส่งน้ำ"],
+              ["2","วิศวกรโครงการ","วางแผนรายปี ตรวจกิจกรรมใหญ่","พื้นที่ฝ่ายส่งน้ำ"],
+              ["3","หัวหน้าช่าง","ตรวจคุณภาพงาน ออก Work Order ลงนามรับงาน","โซนส่งน้ำ"],
+              ["4","<span class='rev-old'>ช่างปฏิบัติงาน / เจ้าหน้าที่ภาคสนาม</span> <span class='rev-new'>ช่างปฏิบัติงาน / เจ้าหน้าที่ภาคสนาม / อาสาเกษตร</span>","ดำเนินกิจกรรม PM ประจำวัน/สัปดาห์/เดือน","คลองส่งน้ำ"]
+            ]
+          }
+        ]
+      },
+      {
+        name:"2.5 <span class='rev-old'>สอบถามความคิดเห็นผู้เชี่ยวชาญ</span> <span class='rev-new'>ออกแบบแบบสอบถามและสอบถามความคิดเห็นผู้เชี่ยวชาญ</span>",
+        status:"กำลังดำเนินการ",time:"15 วัน",done:false,inprog:true,
+        bullets:[
+          "รวบรวมรายชื่อผู้เชี่ยวชาญด้านชลประทานและงานบำรุงรักษา 11 คน",
+          "<span class='rev-new'>กำหนดหน่วยวิเคราะห์เป็นอาคาร ระบบ หรือกลุ่มงานบำรุงรักษาในพื้นที่ชลประทาน</span>",
+          "<span class='rev-new'>กำหนดเกณฑ์คะแนนรายมาตรการ: 1 = ไม่เห็นด้วย, 2 = เห็นด้วยแบบมีเงื่อนไข, 3 = เห็นด้วย</span>",
+          "<span class='rev-new'>แบ่งกลุ่มผู้ตอบตามบทบาทและความรู้ หากไม่มีประสบการณ์ตรงให้เลือก ไม่ทราบ</span>",
+          "<span class='rev-old'>จัดเตรียมกรอบการสัมภาษณ์ผู้เชี่ยวชาญ</span> <span class='rev-new'>จัดเตรียมกรอบ expert elicitation และ semi-structured interview</span>",
+          "ดำเนินการสัมภาษณ์เพื่อยืนยันความเหมาะสมของมาตรฐาน"
+        ],
+        tables:[
+          {
+            title:"รายชื่อผู้เชี่ยวชาญ 11 คน",
+            headers:["ลำดับ","ตำแหน่ง / ชื่อ","หน่วยงาน"],
+            rows:[
+              ["1","ผู้อำนวยการส่วนออกแบบระบบชลประทาน","กรมชลประทาน (ส่วนกลาง)"],
+              ["2","ผู้ทรงคุณวุฒิด้านวิศวกรรมโยธา","กรมชลประทาน (ส่วนกลาง)"],
+              ["3","ผู้อำนวยการส่วนแผนงาน","สำนักงานชลประทานที่ 13"],
+              ["4","ที่ปรึกษาบริหารจัดการน้ำและอุทกวิทยา","กรมชลประทาน (ส่วนกลาง)"],
+              ["5","ผู้อำนวยการสำนักเครื่องจักรกล","กรมชลประทาน (ส่วนกลาง)"],
+              ["6","ผู้อำนวยการส่วน สำนักบริหารจัดการน้ำฯ","สำนักบริหารจัดการน้ำและอุทกวิทยา"],
+              ["7","รศ.ดร.บัญชา ขวัญยืน","มหาวิทยาลัยเกษตรศาสตร์"],
+              ["8","รศ.ดร.วราวุธ วุฒิวณิชย์","มหาวิทยาลัยเกษตรศาสตร์"],
+              ["9","ผู้อำนวยการส่วนบำรุงโยธา","การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.)"],
+              ["10","ผู้อำนวยการส่วนแผนงาน","สำนักงานชลประทานที่ 9"],
+              ["11","ผู้อำนวยการการประปาส่วนภูมิภาคเขต 1","การประปาส่วนภูมิภาค เขต 1"]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id:"03",
+    phase:"กิจกรรมที่ 3 · ประเมินราคา",
+    status:"กำลังดำเนินการ",
+    tone:"rose",
+    title:"ประเมินอัตราราคาค่าบำรุงรักษา",
+    desc:"Unit Cost 9 กลุ่มงาน · Priority Score 5 มิติ · <span class='rev-old'>ลงพื้นที่ 3 โครงการตัวแทน</span> <span class='rev-new'>ลงพื้นที่ 4 ครั้งใน 3 โครงการตัวแทน</span>",
+    time:"ระยะเวลา 150 วัน",
+    deliverable:"Unit Cost 9 กลุ่มงาน + Priority Score 5 มิติ 100 คะแนน (รอผลภาคสนาม ก.ค. 2569)",
+    flow:"ส่งข้อมูลต้นทุนและลำดับความสำคัญเข้าสู่กิจกรรมที่ 4 และ 5",
+    input:[
+      "มาตรฐาน 9 กลุ่มงานจากกิจกรรมที่ 2",
+      "โครงการตัวแทน 3 แห่ง: เพชรบุรี, ทุ่งวัดสิงห์, แก่งกระจาน",
+      "<span class='rev-old'>ดัชนีราคาวัสดุก่อสร้างปัจจุบัน (กระทรวงพาณิชย์)</span> <span class='rev-new'>ข้อมูลราคาทางการจากหน่วยงานรัฐ 6 แหล่ง</span>",
+      "<span class='rev-old'>อัตราค่าจ้างแรงงานก่อสร้าง (กระทรวงแรงงาน)</span> <span class='rev-new'>ครอบคลุม กรมบัญชีกลาง กรมโยธาธิการและผังเมือง กรมชลประทาน สำนักงบประมาณ กระทรวงแรงงาน และกระทรวงพาณิชย์</span>"
+    ],
+    process:[
+      "<span class='rev-old'>กำหนดสูตร Unit Cost = (M+L+E+O)×F ครอบคลุม 9 กลุ่มงาน</span> <span class='rev-new'>กำหนดสูตร Unit Cost = (M+L+E+O)×F และคำนวณตาม 4 ขั้น: ราคาวัสดุ ค่าแรง ค่าเครื่องจักร/เครื่องมือ และ Factor F</span>",
+      "<span class='rev-old'>คำนวณ Annual Cost = Σ(Unit Cost × Frequency × Quantity)</span> <span class='rev-new'>คำนวณ Annual Cost = Σ(Unit Cost × Frequency × Quantity) โดย Frequency คือความถี่ต่อปี และ Quantity คือจำนวนองค์ประกอบอาคาร</span>",
+      "วิเคราะห์คัดเลือกโครงการตัวแทน 3 แห่ง",
+      "ลงพื้นที่ภาคสนาม 4 ครั้ง (พ.ค.–ก.ค. 2569)",
+      "Validate Unit Cost จากพื้นที่จริง"
+    ],
+    output:[
+      "Unit Cost 9 กลุ่มงาน แยกตามประเภทและขนาดอาคาร",
+      "Priority Score 5 มิติ รวม 100 คะแนน",
+      "ระดับลำดับความสำคัญ 5 ระดับ (เร่งด่วนมาก ถึง ต่ำ)",
+      "แหล่งงบประมาณ 4 แหล่ง"
+    ],
+    subs:[
+      {
+        name:"3.1 จัดทำ Unit Cost (9 กลุ่มงาน)",
+        status:"เสร็จแล้ว",time:"120 วัน",done:true,
+        bullets:[
+          "<span class='rev-old'>กำหนดสูตร Unit Cost = (M+L+E+O)×F ครอบคลุม 9 กลุ่มงาน</span> <span class='rev-new'>กำหนดสูตร Unit Cost = (M+L+E+O)×F และคำนวณตาม 4 ขั้น: ราคาวัสดุ ค่าแรง ค่าเครื่องจักร/เครื่องมือ และ Factor F</span>",
+          "ระบุแหล่งข้อมูลราคาวัสดุ ค่าแรง และค่าดำเนินการ",
+          "กำหนด Factor F สำหรับปรับตามสภาพพื้นที่"
+        ],
+        tables:[]
+      },
+      {
+        name:"3.2 อัตราต่อหน่วยต่อประเภทอาคาร",
+        status:"เสร็จแล้ว",time:"120 วัน",done:true,
+        bullets:[
+          "<span class='rev-old'>คำนวณ Annual Cost = Σ(Unit Cost × Frequency × Quantity)</span> <span class='rev-new'>คำนวณ Annual Cost = Σ(Unit Cost × Frequency × Quantity) โดย Frequency คือความถี่ต่อปี และ Quantity คือจำนวนองค์ประกอบอาคาร</span>",
+          "แบ่งสัดส่วน 9 กลุ่มงาน แยกตามประเภทและขนาดอาคารชลประทานทุกประเภท"
+        ],
+        tables:[]
+      },
+      {
+        name:"3.3 วิเคราะห์คัดเลือกโครงการตัวแทน",
+        status:"เสร็จแล้ว",time:"15 วัน",done:true,
+        bullets:[
+          "<span class='rev-old'>โครงการเพชรบุรี (ขนาดเล็ก)</span> <span class='rev-new'>โครงการส่งน้ำและบำรุงรักษาเพชรบุรี (พื้นที่ชลประทานประมาณ 336,000 ไร่; ขนาด L)</span>",
+          "ทุ่งวัดสิงห์ (ขนาดกลาง)",
+          "แก่งกระจาน (อาคารหัวงานขนาดใหญ่)",
+          "กำหนด 6 หมวดข้อมูลภาคสนาม"
+        ],
+        tables:[]
+      },
+      {
+        name:"3.4 เก็บข้อมูลภาคสนาม",
+        status:"กำลังดำเนินการ",time:"30 วัน",done:false,inprog:true,
+        bullets:[
+          "ลงพื้นที่ 4 ครั้ง ใน 3 โครงการตัวแทน พ.ค.–ก.ค. 2569",
+          "สัมภาษณ์บุคลากรและเก็บ Photo Database",
+          "บันทึกค่าใช้จ่ายจริง 5 ปีย้อนหลัง",
+          "Validate Unit Cost จากพื้นที่จริง"
+        ],
+        tables:[
+          {
+            title:"แผนการลงพื้นที่ภาคสนาม 4 ครั้ง",
+            headers:["ครั้งที่","โครงการ","เดือน","กิจกรรมหลัก / กลุ่มงานที่เน้น"],
+            rows:[
+              ["1","เพชรบุรี","พ.ค. 2569","อาคารหัวงาน + ระบบส่งน้ำ | กลุ่มงาน 1,3,4,5,7,8,9"],
+              ["2","ทุ่งวัดสิงห์","พ.ค. 2569","อาคารหัวงาน | กลุ่มงาน 1,2,3,4,5,6,7"],
+              ["3","แก่งกระจาน","มิ.ย. 2569","อาคารหัวงาน | กลุ่มงาน 1,2,4,6,7,9"],
+              ["4","ชลประทานเพชรบุรี","มิ.ย. 2569","อาคารหัวงาน + ระบายน้ำ | กลุ่มงาน 1,2,3,4,5,6,7"],
+              ["<span class='rev-new'>ต่อเนื่อง</span>","<span class='rev-new'>วิเคราะห์ผลภาคสนาม</span>","<span class='rev-new'>มิ.ย.-ก.ค. 2569</span>","<span class='rev-new'>รวบรวม วิเคราะห์ และร่างรายงานผลภาคสนาม</span>"]
+            ]
+          }
+        ]
+      },
+      {
+        name:"3.5–3.8 สรุปผล วิเคราะห์งบฯ Priority Score และสอบถามผู้เชี่ยวชาญ",
+        status:"รอดำเนินการ",time:"210 วัน",done:false,
+        bullets:[
+          "เตรียมกรอบ Priority Score 5 มิติ รวม 100 คะแนนไว้แล้ว",
+          "วิเคราะห์ 4 แหล่งงบประมาณไว้แล้ว",
+          "รอผลข้อมูลภาคสนาม ก.ค. 2569 เพื่อดำเนินการต่อ"
+        ],
+        tables:[
+          {
+            title:"Priority Score 5 มิติ (รวม 100 คะแนน)",
+            headers:["รหัส","มิติพิจารณา","น้ำหนัก (%)","เกณฑ์พิจารณา"],
+            rows:[
+              ["1","ความเสี่ยง","30","ขนาดอาคารต่อผลกระทบ และโอกาสเกิด"],
+              ["2","ความสำคัญของทรัพย์สิน","25","พื้นที่ชลประทานที่ได้รับน้ำ และจำนวนเกษตรกร"],
+              ["3","สภาพปัจจุบัน","20","ผลระดับ Walk-through ก่อนหน้า"],
+              ["4","การปฏิบัติตามกฎระเบียบ","15","ตามกฎหมายความปลอดภัยเขื่อน, พ.ร.บ.น้ำ 2561"],
+              ["5","ความคุ้มค่า","10","อัตราส่วน Benefit/Cost ของกิจกรรม"],
+              ["รวม","—","100","—"]
+            ]
+          },
+          {
+            title:"แหล่งงบประมาณ 4 แหล่ง",
+            headers:["ลำดับ","แหล่งงบประมาณ","ประเภทงบ","ใช้กับกิจกรรม"],
+            rows:[
+              ["1","งบประจำของกรมชลประทาน","งบบำรุงรักษาประจำปี","กิจกรรม PM ตามรอบเวลา ทุกประเภทอาคาร"],
+              ["2","งบลงทุน","งบ Major Maintenance / Overhaul","กิจกรรมรอบ 3-5 ปี"],
+              ["3","งบจากกองทุนน้ำ/พ.ร.บ.น้ำ 2561","เงินจากค่าธรรมเนียมการใช้น้ำ","งานบำรุงรักษาตามแผนแม่บทน้ำ"],
+              ["4","งบจากกลุ่มผู้ใช้น้ำ","เงินสมทบของเกษตรกร","งานคลองซอย/คันคู"]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id:"04",
+    phase:"กิจกรรมที่ 4 · ติดตามและประเมินผล",
+    status:"กำลังดำเนินการ",
+    tone:"amber",
+    title:"กำหนดแนวทางการติดตามและประเมินผล",
+    desc:"<span class='rev-old'>กรอบ 3 ขั้นตอน · ตัวชี้วัด · <span class='rev-old'>แผนจัดสรรงบประมาณระยะสั้น–ยาว</span> <span class='rev-new'>แผนจัดสรรงบประมาณพร้อมงบสำรองฉุกเฉินสำหรับน้ำท่วมหรือโครงสร้างเสียหายกะทันหัน</span></span> <span class='rev-new'>กรอบก่อน-ระหว่าง-หลัง · SCADA/IoT/AI · งบสำรองฉุกเฉิน</span>",
+    time:"ระยะเวลา 75 วัน",
+    deliverable:"แนวทางติดตามผลก่อน–ระหว่าง–หลังบำรุงรักษา พร้อมกรอบงบประมาณที่เหมาะสม",
+    flow:"<span class='rev-old'>รอผลข้อมูลภาคสนามจากกิจกรรมที่ 3 เพื่อปรับปรุงให้ตรงกับข้อมูลจริง</span> <span class='rev-new'>เชื่อมผลภาคสนามกับฐานข้อมูลกลางด้านสภาพอาคารและระบบชลประทาน เพื่อใช้วิเคราะห์แนวโน้มการเสื่อมสภาพ</span>",
+    input:[
+      "มาตรฐาน 9 กลุ่มงานจากกิจกรรมที่ 2",
+      "ข้อมูล Unit Cost และ Priority Score จากกิจกรรมที่ 3",
+      "แนวทาง ISO 55001 และแผนแม่บทน้ำ 20 ปี",
+      "ผลการสอบถามผู้เชี่ยวชาญจากกิจกรรมที่ 2.5"
+    ],
+    process:[
+      "<span class='rev-old'>วางกรอบแนวทาง 3 ขั้นตอน</span> <span class='rev-new'>วางกรอบแนวทางก่อน ระหว่าง และหลังการบำรุงรักษา</span> (ก่อน–ระหว่าง–หลัง)",
+      "กำหนดตัวชี้วัดสำหรับแต่ละขั้นตอน",
+      "<span class='rev-old'>ร่างแนวทางจัดลำดับความสำคัญตามระดับความเสี่ยง</span> <span class='rev-new'>ร่างแนวทางจัดลำดับความสำคัญตามระดับความเสี่ยง ความจำเป็น และผลกระทบต่อพื้นที่ชลประทาน</span>",
+      "จัดทำ<span class='rev-old'>แผนจัดสรรงบประมาณระยะสั้น–ยาว</span> <span class='rev-new'>แผนจัดสรรงบประมาณพร้อมงบสำรองฉุกเฉินสำหรับน้ำท่วมหรือโครงสร้างเสียหายกะทันหัน</span>"
+    ],
+    output:[
+      "กรอบแนวทางติดตามและประเมินผล 3 ขั้นตอน",
+      "ตัวชี้วัดประสิทธิภาพการบำรุงรักษา",
+      "แผนจัดลำดับความสำคัญตามระดับความเสี่ยง",
+      "ข้อเสนอแนะรูปแบบบำรุงรักษาและงบประมาณ"
+    ],
+    subs:[
+      {
+        name:"4.1 กำหนดแนวทางติดตามประเมินผลก่อน-หลัง",
+        status:"กำลังดำเนินการ",time:"60 วัน",done:false,inprog:true,
+        bullets:[
+          "<span class='rev-old'>วางกรอบแนวทาง 3 ขั้นตอน</span> <span class='rev-new'>วางกรอบแนวทางก่อน ระหว่าง และหลังการบำรุงรักษา</span>",
+          "<span class='rev-old'>(1) การสำรวจและประเมินสภาพก่อนบำรุงรักษา</span> <span class='rev-new'>(1) การสำรวจสภาพก่อนบำรุงรักษาด้วยแบบฟอร์ม ภาพถ่าย โดรน และเซนเซอร์ IoT</span>",
+          "<span class='rev-old'>(2) การติดตามระหว่างดำเนินงาน</span> <span class='rev-new'>(2) การติดตามระหว่างบำรุงรักษาด้วยการตรวจขั้นตอน บันทึกความก้าวหน้า ภาพถ่าย และรายงานสถานะ</span>",
+          "<span class='rev-old'>(3) การประเมินผลหลังบำรุงรักษา</span> <span class='rev-new'>(3) การประเมินผลหลังบำรุงรักษา โดยเปรียบเทียบก่อน-หลังและทดสอบการทำงานของระบบ</span>",
+          "กำหนดตัวชี้วัดเบื้องต้นสำหรับแต่ละขั้นตอน"
+        ],
+        tables:[]
+      },
+      {
+        name:"4.2 จัดทำข้อเสนอแนะรูปแบบบำรุงรักษาและงบประมาณ",
+        status:"กำลังดำเนินการ",time:"30 วัน",done:false,inprog:true,
+        bullets:[
+          "<span class='rev-old'>ร่างแนวทางจัดลำดับความสำคัญตามระดับความเสี่ยง</span> <span class='rev-new'>ร่างแนวทางจัดลำดับความสำคัญตามระดับความเสี่ยง ความจำเป็น และผลกระทบต่อพื้นที่ชลประทาน</span>",
+          "<span class='rev-old'>แผนจัดสรรงบประมาณระยะสั้น–ยาว</span> <span class='rev-new'>แผนจัดสรรงบประมาณพร้อมงบสำรองฉุกเฉินสำหรับน้ำท่วมหรือโครงสร้างเสียหายกะทันหัน</span>",
+          "<span class='rev-old'>รอผลข้อมูลภาคสนามจากกิจกรรมที่ 3 เพื่อปรับปรุงให้ตรงกับข้อมูลจริง</span> <span class='rev-new'>เชื่อมผลภาคสนามกับฐานข้อมูลกลางด้านสภาพอาคารและระบบชลประทาน เพื่อใช้วิเคราะห์แนวโน้มการเสื่อมสภาพ</span>"
+        ],
+        tables:[]
+      }
+    ]
+  },
+  {
+    id:"05",
+    phase:"กิจกรรมที่ 5 · จัดทำคู่มือ",
+    status:"วางแผน",
+    tone:"indigo",
+    title:"จัดทำคู่มือแนวทางการบำรุงรักษา",
+    desc:"คู่มือแนวทางการบำรุงรักษาอาคารชลประทานและระบบชลประทาน (ฉบับสมบูรณ์)",
+    time:"ระยะเวลา 60 วัน",
+    deliverable:"คู่มือแนวทางการบำรุงรักษาอาคารชลประทานและระบบชลประทาน (ฉบับสมบูรณ์)",
+    flow:"รอกิจกรรม 3–4 เสร็จสมบูรณ์เพื่อจัดทำฉบับร่างและตรวจสอบความครบถ้วน",
+    input:[
+      "ผลจากกิจกรรมที่ 1: ฐานข้อมูลเอกสารอ้างอิง",
+      "ผลจากกิจกรรมที่ 2: มาตรฐาน 9 กลุ่มงาน และแบบฟอร์ม 7 ชุด",
+      "<span class='rev-old'>ผลจากกิจกรรมที่ 3: Unit Cost และ Priority Score (รอข้อมูลภาคสนาม)</span> <span class='rev-new'>ผลจากกิจกรรมที่ 3: Unit Cost แยกตามขนาดโครงการ/ระบบชลประทาน และ Priority Score (รอข้อมูลภาคสนาม)</span>",
+      "ผลจากกิจกรรมที่ 4: กรอบการติดตามและประเมินผล"
+    ],
+    process:[
+      "วางโครงสร้างและสารบัญเบื้องต้นของคู่มือ",
+      "<span class='rev-old'>รวบรวมผลจากกิจกรรมที่ 1–4 เป็นกรอบเนื้อหาหลัก</span> <span class='rev-new'>รวบรวมมาตรฐานการบำรุงรักษา Unit Cost และแนวทางติดตามประเมินผลเป็นกรอบเนื้อหาหลัก</span>",
+      "จัดทำร่างคู่มือและตรวจสอบความครบถ้วน",
+      "ปรับปรุงตามผลข้อมูลภาคสนาม"
+    ],
+    output:[
+      "คู่มือแนวทางการบำรุงรักษาอาคารชลประทานและระบบชลประทาน (ฉบับสมบูรณ์)"
+    ],
+    subs:[
+      {
+        name:"5.1 จัดทำคู่มือแนวทางการบำรุงรักษา",
+        status:"วางโครงสร้างแล้ว",time:"60 วัน",done:false,inprog:true,
+        bullets:[
+          "วางโครงสร้างและสารบัญเบื้องต้นของคู่มือเรียบร้อยแล้ว",
+          "<span class='rev-old'>รวบรวมผลจากกิจกรรมที่ 1–4 เป็นกรอบเนื้อหาหลัก</span> <span class='rev-new'>รวบรวมมาตรฐานการบำรุงรักษา Unit Cost และแนวทางติดตามประเมินผลเป็นกรอบเนื้อหาหลัก</span>",
+          "รอกิจกรรม 3–4 เสร็จสมบูรณ์เพื่อจัดทำฉบับร่างและตรวจสอบความครบถ้วน"
+        ],
+        tables:[]
+      }
+    ]
+  },
+  {
+    id:"06",
+    phase:"กิจกรรมที่ 6 · ถ่ายทอดความรู้",
+    status:"วางแผน",
+    tone:"indigo",
+    title:"ถ่ายทอดความรู้บุคลากรหลักที่เกี่ยวข้อง",
+    desc:"คู่มือฉบับปรับปรุง + <span class='rev-old'>บุคลากรผ่านการอบรม ≥ 40 คน (ภาคสนามและออนไลน์)</span> <span class='rev-new'>บุคลากรผ่านการอบรม ≥ 40 คน หรือไม่น้อยกว่า 1 ครั้ง (onsite และ online)</span>",
+    time:"ระยะเวลา 60 วัน",
+    deliverable:"คู่มือฉบับปรับปรุง + <span class='rev-old'>บุคลากรผ่านการอบรม ≥ 40 คน (ภาคสนามและออนไลน์)</span> <span class='rev-new'>บุคลากรผ่านการอบรม ≥ 40 คน หรือไม่น้อยกว่า 1 ครั้ง (onsite และ online)</span>",
+    flow:"สิ้นสุดกระบวนการ ส่งมอบผลผลิตครบถ้วน",
+    input:[
+      "คู่มือแนวทางการบำรุงรักษาฉบับสมบูรณ์จากกิจกรรมที่ 5",
+      "ข้อเสนอแนะจากผู้เชี่ยวชาญและผู้มีส่วนได้ส่วนเสีย",
+      "ข้อมูลบุคลากรกรมชลประทานที่เกี่ยวข้อง"
+    ],
+    process:[
+      "นำข้อเสนอแนะจากผู้เชี่ยวชาญมาปรับปรุงเนื้อหาคู่มือ",
+      "วางแผนอบรม 2 ช่องทาง: ภาคสนาม และ ออนไลน์ (ระบบการเรียนรู้ผ่านสื่ออิเล็กทรอนิกส์)",
+      "จัดอบรมถ่ายทอดความรู้ให้บุคลากรกรมชลประทาน"
+    ],
+    output:[
+      "คู่มือแนวทางการบำรุงรักษาฉบับปรับปรุงสมบูรณ์",
+      "บุคลากรผ่านการอบรม ≥ 40 คน",
+      "ระบบการเรียนรู้ผ่านสื่ออิเล็กทรอนิกส์สำหรับบุคลากรกรมชลประทาน"
+    ],
+    subs:[
+      {
+        name:"6.1 ปรับปรุงคู่มือให้สมบูรณ์",
+        status:"รอดำเนินการ",time:"30 วัน",done:false,
+        bullets:[
+          "รอผลจากกิจกรรมที่ 5 และข้อเสนอแนะจากผู้เชี่ยวชาญ",
+          "นำมาปรับปรุงเนื้อหาให้ครบถ้วนสมบูรณ์ก่อนนำไปใช้งานและเผยแพร่"
+        ],
+        tables:[]
+      },
+      {
+        name:"6.2 จัดอบรมถ่ายทอดความรู้ (ภาคสนามและออนไลน์)",
+        status:"รอดำเนินการ",time:"30 วัน",done:false,
+        bullets:[
+          "วางแผนอบรม 2 ช่องทาง",
+          "ภาคสนาม: ฝึกปฏิบัติงานในพื้นที่จริง",
+          "ออนไลน์: ระบบการเรียนรู้ผ่านสื่ออิเล็กทรอนิกส์สำหรับบุคลากรกรมชลประทาน",
+          "<span class='rev-old'>เป้าหมาย ≥ 40 คน รอคู่มือฉบับสมบูรณ์จากกิจกรรมที่ 5</span> <span class='rev-new'>เป้าหมาย ≥ 40 คน หรือไม่น้อยกว่า 1 ครั้ง รอคู่มือฉบับสมบูรณ์จากกิจกรรมที่ 5</span>"
+        ],
+        tables:[]
+      }
+    ]
+  }
+];
+
+const tones = { cyan:'#0369a1', green:'#047857', rose:'#9f1239', amber:'#b45309', indigo:'#4338ca' };
+const statusMeta = {
+  'เสร็จสมบูรณ์': { cls: 'done', icon: '✓' },
+  'กำลังดำเนินการ': { cls: 'progress', icon: '▶' },
+  'เริ่มดำเนินการ': { cls: 'progress', icon: '▶' },
+  'วางแผน': { cls: 'pending', icon: '■' },
+  'รอดำเนินการ': { cls: 'pending', icon: '■' }
+};
+const subStatusMeta = {
+  'เสร็จแล้ว': { color:'#15803d', bg:'#f0fdf4' },
+  'วางโครงสร้างแล้ว': { color:'#c2410c', bg:'#fff7ed' },
+  'กำลังดำเนินการ': { color:'#c2410c', bg:'#fff7ed' },
+  'รอดำเนินการ': { color:'#b91c1c', bg:'#fef2f2' }
+};
+
+const modal = document.getElementById('ipoModal');
+const closeBtn = modal.querySelector('.close-btn');
+const byId = Object.fromEntries(activities.map(item => [item.id, item]));
+let lastFocused = null;
+
+function renderList(targetId, items) {
+  document.getElementById(targetId).innerHTML = items.map(item => '<li>' + item + '</li>').join('');
+}
+
+function statusMarkup(status) {
+  const meta = statusMeta[status] || statusMeta['รอดำเนินการ'];
+  return '<span class="status-pill status-' + meta.cls + '"><span class="status-icon">' + meta.icon + '</span>' + status + '</span>';
+}
+
+function buildSubList(subs) {
+  return subs.map((s, i) => {
+    const sm = subStatusMeta[s.status] || subStatusMeta['รอดำเนินการ'];
+    const bulletsHTML = s.bullets && s.bullets.length
+      ? '<ul class="sub-bullets">' + s.bullets.map(b => '<li class="sub-bullet"><span class="sub-bullet-dot"></span><span>' + b + '</span></li>').join('') + '</ul>'
+      : '';
+    const tablesHTML = s.tables && s.tables.length
+      ? s.tables.map(t => {
+          return '<div class="sub-table-wrap"><div class="sub-table-label">' + t.title + '</div>'
+            + '<div style="overflow-x:auto"><table class="sub-tbl"><thead><tr>'
+            + t.headers.map(h => '<th>' + h + '</th>').join('')
+            + '</tr></thead><tbody>'
+            + t.rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('')
+            + '</tbody></table></div></div>';
+        }).join('')
+      : '';
+    return '<div class="sub-item" id="sub-' + i + '">'
+      + '<div class="sub-item-head" onclick="toggleSub(this.parentElement)">'
+      + '<span class="sub-status-dot" style="background:' + sm.color + '"></span>'
+      + '<span class="sub-item-name">' + s.name + '</span>'
+      + (s.time ? '<span class="sub-item-time">ระยะเวลา ' + s.time + '</span>' : '')
+      + '<span class="sub-item-badge" style="background:' + sm.bg + ';color:' + sm.color + '">' + s.status + '</span>'
+      + '<span class="sub-item-chevron">&#9660;</span>'
+      + '</div>'
+      + '<div class="sub-item-body">' + bulletsHTML + tablesHTML + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+function toggleSub(el) {
+  el.classList.toggle('sub-open');
+}
+
+function openModal(id, trigger) {
+  const item = byId[id];
+  if (!item) return;
+  lastFocused = trigger;
+  modal.style.setProperty('--modal-tone', tones[item.tone] || tones.cyan);
+  document.getElementById('modalKicker').textContent = item.phase;
+  document.getElementById('modalTitle').textContent = item.title;
+  document.getElementById('modalStatus').outerHTML = '<span id="modalStatus">' + statusMarkup(item.status) + '</span>';
+  document.getElementById('modalTime').textContent = item.time;
+  document.getElementById('modalFlow').innerHTML = item.flow;
+  renderList('modalInput', item.input);
+  renderList('modalProcess', item.process);
+  renderList('modalOutput', item.output);
+  document.getElementById('modalSubList').innerHTML = buildSubList(item.subs || []);
+  modal.hidden = false;
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  closeBtn.focus();
+}
+
+function closeModal() {
+  modal.classList.remove('open');
+  modal.hidden = true;
+  document.body.style.overflow = '';
+  if (lastFocused) lastFocused.focus();
+}
+
+document.querySelectorAll('[data-activity]').forEach(node => {
+  node.addEventListener('click', () => openModal(node.dataset.activity, node));
+  node.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openModal(node.dataset.activity, node);
+    }
+  });
+});
+closeBtn.addEventListener('click', closeModal);
+modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+</script>
+</body>
+</html>
